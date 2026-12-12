@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruleta IW1 · Unidad 3 | Ingeniería Web I</title>
+<meta name="description" content="Ruleta de preguntas de repaso de la Unidad 3 de Ingeniería Web I - UNIMINUTO">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Colores institucionales (ajústalos aquí si tu manual de marca indica otro tono) */
+    --azul:#00205B;
+    --azul-2:#0B3A82;
+    --azul-3:#1E5BB8;
+    --amarillo:#FFC72C;
+    --amarillo-2:#FFDD7A;
+    --blanco:#FFFFFF;
+    --gris:#EEF2F8;
+    --texto:#14213D;
+    --ok:#1F9D55;
+    --error:#D64545;
+    --radio:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Poppins',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,199,44,.12), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(30,91,184,.35), transparent 45%),
+      var(--azul);
+    color:var(--blanco);
+    min-height:100vh;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:18px clamp(16px,4vw,48px);
+    border-bottom:4px solid var(--amarillo);
+    background:rgba(0,0,0,.15);
+  }
+  .marca{display:flex;align-items:center;gap:14px}
+  .sello{
+    width:48px;height:48px;border-radius:12px;background:var(--amarillo);color:var(--azul);
+    display:grid;place-items:center;font-weight:800;font-size:18px;letter-spacing:-.5px;
+  }
+  .marca h1{font-size:clamp(16px,2.2vw,22px);font-weight:700;line-height:1.15}
+  .marca p{font-size:13px;color:var(--amarillo-2);font-weight:500}
+  .stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+    padding:8px 14px;border-radius:12px;text-align:center;min-width:86px;
+  }
+  .stat b{display:block;font-size:20px;color:var(--amarillo)}
+  .stat span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+
+  main{
+    max-width:1200px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 48px;
+    display:grid;grid-template-columns:minmax(300px,480px) 1fr;gap:36px;align-items:start;
+  }
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+
+  .ruleta-wrap{display:flex;flex-direction:column;align-items:center;gap:20px}
+  .ruleta{position:relative;width:min(440px,88vw);aspect-ratio:1}
+  .ruleta canvas{width:100%;height:100%;display:block;border-radius:50%;
+    box-shadow:0 0 0 10px var(--amarillo),0 0 0 14px var(--azul-2),0 20px 50px rgba(0,0,0,.45)}
+  .puntero{
+    position:absolute;top:-22px;left:50%;transform:translateX(-50%);
+    width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;
+    border-top:38px solid var(--amarillo);filter:drop-shadow(0 4px 4px rgba(0,0,0,.4));z-index:2;
+  }
+  .centro{
+    position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;
+    background:var(--azul);border:5px solid var(--amarillo);display:grid;place-items:center;
+    font-weight:800;color:var(--amarillo);font-size:clamp(13px,2.6vw,18px);text-align:center;line-height:1.05;
+  }
+  .btn{
+    font-family:inherit;border:none;cursor:pointer;border-radius:999px;font-weight:700;
+    transition:transform .15s ease, box-shadow .15s ease, opacity .15s;
+  }
+  .btn-girar{
+    background:var(--amarillo);color:var(--azul);font-size:18px;padding:14px 44px;
+    box-shadow:0 6px 0 #C99A10;
+  }
+  .btn-girar:hover:not(:disabled){transform:translateY(-2px)}
+  .btn-girar:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #C99A10}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .progreso{width:min(440px,88vw)}
+  .barra{height:10px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--amarillo);transition:width .4s}
+  .progreso small{display:block;margin-top:6px;font-size:12px;opacity:.8;text-align:center}
+
+  .panel{
+    background:var(--blanco);color:var(--texto);border-radius:var(--radio);
+    padding:clamp(20px,3vw,32px);box-shadow:0 20px 50px rgba(0,0,0,.35);min-height:420px;
+    border-top:8px solid var(--amarillo);
+  }
+  .tema-tag{
+    display:inline-flex;align-items:center;gap:8px;background:var(--gris);color:var(--azul-2);
+    font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+    padding:6px 12px;border-radius:999px;margin-bottom:14px;
+  }
+  .tema-tag i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .pregunta{font-size:clamp(18px,2.2vw,22px);font-weight:600;line-height:1.4;margin-bottom:22px;color:var(--azul)}
+  .opciones{display:grid;gap:12px}
+  .opcion{
+    font-family:inherit;text-align:left;font-size:15px;line-height:1.4;color:var(--texto);
+    background:var(--gris);border:2px solid transparent;border-radius:14px;padding:14px 16px;
+    cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:border-color .15s, background .15s, transform .1s;
+  }
+  .opcion:hover:not(:disabled){border-color:var(--azul-3);background:#E3EBF8}
+  .opcion .letra{
+    flex:0 0 28px;height:28px;border-radius:8px;background:var(--azul);color:var(--amarillo);
+    display:grid;place-items:center;font-weight:700;font-size:13px;
+  }
+  .opcion.correcta{border-color:var(--ok);background:#E5F6EC}
+  .opcion.correcta .letra{background:var(--ok);color:#fff}
+  .opcion.incorrecta{border-color:var(--error);background:#FBE7E7}
+  .opcion.incorrecta .letra{background:var(--error);color:#fff}
+  .opcion:disabled{cursor:default}
+  .feedback{
+    margin-top:18px;padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.5;display:none;
+  }
+  .feedback.ok{display:block;background:#E5F6EC;border-left:5px solid var(--ok)}
+  .feedback.mal{display:block;background:#FBE7E7;border-left:5px solid var(--error)}
+  .feedback b{display:block;margin-bottom:4px;font-size:15px}
+  .acciones{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn-sec{background:var(--azul);color:#fff;padding:12px 26px;font-size:15px}
+  .btn-sec:hover:not(:disabled){background:var(--azul-2)}
+
+  .bienvenida h2{color:var(--azul);font-size:26px;margin-bottom:10px}
+  .bienvenida p{line-height:1.6;margin-bottom:12px;font-size:15px}
+  .leyenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+  .leyenda div{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:500;background:var(--gris);padding:10px 12px;border-radius:12px}
+  .leyenda i{flex:0 0 14px;height:14px;border-radius:4px}
+  .leyenda small{margin-left:auto;font-weight:700;color:var(--azul-3)}
+
+  .final{text-align:center;padding-top:20px}
+  .final .nota{font-size:64px;font-weight:800;color:var(--azul);line-height:1}
+  .final .nota span{color:var(--amarillo);-webkit-text-stroke:1px #C99A10}
+  .final p{margin:14px 0;font-size:16px}
+  .resumen-temas{display:grid;gap:8px;text-align:left;margin:20px 0}
+  .resumen-temas div{display:flex;justify-content:space-between;background:var(--gris);padding:10px 14px;border-radius:10px;font-size:14px}
+
+  footer{text-align:center;font-size:12px;opacity:.7;padding:0 16px 24px}
+  .confeti{position:fixed;top:-10px;width:10px;height:14px;z-index:50;pointer-events:none;animation:caer linear forwards}
+  @keyframes caer{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">
+    <div class="sello">IW1</div>
+    <div>
+      <h1>Ruleta de Ingeniería Web I</h1>
+      <p>UNIMINUTO · Unidad 3 · Contenido dinámico, prototipado y publicación</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sCorrectas">0</b><span>Correctas</span></div>
+    <div class="stat"><b id="sRespondidas">0</b><span>Respondidas</span></div>
+    <div class="stat"><b id="sRacha">0</b><span>Racha</span></div>
+  </div>
+</header>
+
+<main>
+  <section class="ruleta-wrap">
+    <div class="ruleta">
+      <div class="puntero"></div>
+      <canvas id="canvas" width="880" height="880" aria-label="Ruleta de temas"></canvas>
+      <div class="centro">U3<br>IW1</div>
+    </div>
+    <button class="btn btn-girar" id="btnGirar">¡Girar ruleta!</button>
+    <div class="progreso">
+      <div class="barra"><i id="barra"></i></div>
+      <small id="txtProgreso">0 de 25 preguntas</small>
+    </div>
+  </section>
+
+  <section class="panel" id="panel"></section>
+</main>
+
+<footer>Material de repaso basado en el e-book de la Unidad 3 · Ingeniería Web I · UNIMINUTO</footer>
+
+<script>
+const TEMAS = [
+  { nombre:"Contenido dinámico",         color:"#00205B", texto:"#FFC72C" },
+  { nombre:"JavaScript, AJAX y APIs",    color:"#FFC72C", texto:"#00205B" },
+  { nombre:"Backend y móviles",          color:"#1E5BB8", texto:"#FFFFFF" },
+  { nombre:"Node.js, Firebase y React",  color:"#FFDD7A", texto:"#00205B" },
+  { nombre:"Prototipado y diseño",       color:"#0B3A82", texto:"#FFC72C" },
+  { nombre:"Publicación e integración",  color:"#F2A900", texto:"#00205B" }
+];
+
+// a[0] es siempre la respuesta correcta; las opciones se barajan al mostrarse
+const PREGUNTAS = [
+  // 0 · Contenido dinámico
+  {t:0,q:"¿Qué diferencia al contenido dinámico del contenido estático?",
+   a:["Se genera o modifica en tiempo real según el usuario, la interacción o los datos","Permanece igual sin importar quién lo vea o desde qué dispositivo","Solo puede mostrarse en aplicaciones móviles","Se escribe una única vez en el HTML y nunca cambia"],
+   e:"El contenido estático permanece fijo; el dinámico se adapta a variables como el usuario, la ubicación, la interacción previa o los datos de una base de datos."},
+  {t:0,q:"¿Cuál de estos es un ejemplo típico de contenido dinámico?",
+   a:["Los resultados de búsqueda de un e-commerce","El logo institucional del encabezado","Un aviso legal fijo en PDF","La página “Quiénes somos” sin cambios"],
+   e:"Otros ejemplos del e-book: publicaciones de redes sociales, dashboards con filtros, noticias desde una API externa y valoraciones que se actualizan solas."},
+  {t:0,q:"¿En qué momento se construye el contenido dinámico?",
+   a:["En el momento de la solicitud, por ejemplo cuando el usuario inicia sesión","Solo cuando el diseñador edita el HTML a mano","Únicamente al publicar el sitio por primera vez","Al instalar el navegador en el equipo"],
+   e:"Construirse en el momento de la solicitud lo hace más flexible, adaptativo y útil para aplicaciones complejas."},
+  {t:0,q:"Un formulario que avisa que el correo es inválido mientras el usuario escribe corresponde a la aplicación de…",
+   a:["Formularios inteligentes y validaciones en tiempo real","Integración con APIs externas","Paneles personalizados según el usuario","Carga diferida de imágenes"],
+   e:"El e-book lista cinco aplicaciones: formularios inteligentes, paneles personalizados, carga dinámica de contenido, integración con APIs externas y respuestas a eventos del usuario."},
+
+  // 1 · JavaScript, AJAX y APIs
+  {t:1,q:"¿Qué permite la técnica AJAX?",
+   a:["Enviar y recibir datos del servidor sin recargar toda la página","Dar estilos visuales a los elementos HTML","Crear tablas en una base de datos relacional","Comprimir imágenes antes de publicarlas"],
+   e:"Con AJAX (hoy, normalmente con fetch) se actualizan fragmentos de la vista sin recargarla completa."},
+  {t:1,q:"¿Qué es una API en el contexto del contenido dinámico?",
+   a:["Una puerta de acceso que permite a la aplicación comunicarse con servicios o datos externos","Un lenguaje de hojas de estilo","Una herramienta para dibujar wireframes","Un tipo de pantalla para dispositivos móviles"],
+   e:"Las APIs (interfaces de programación de aplicaciones) permiten consumir servicios alojados en otros servidores o en la nube."},
+  {t:1,q:"¿Cuál es el formato de intercambio de datos más usado con las APIs?",
+   a:["JSON","PNG","MP3","DOCX"],
+   e:"JSON (JavaScript Object Notation) organiza los datos en objetos y arreglos de texto fáciles de leer para personas y programas."},
+  {t:1,q:"En la arquitectura cliente-servidor, ¿qué papel cumple el cliente?",
+   a:["Envía solicitudes y muestra al usuario la información que responde el servidor","Almacena y protege toda la base de datos","Ejecuta en exclusiva la lógica de negocio","Asigna las direcciones IP de la red"],
+   e:"El cliente (navegador o app) solicita; el servidor procesa, consulta los datos y responde. Este modelo surgió en los 80 y se consolidó con Internet en los 90."},
+  {t:1,q:"Según el dato curioso del e-book, ¿cómo se creó JavaScript?",
+   a:["Lo creó Brendan Eich en solo 10 días, en 1995","Lo creó Tim Berners-Lee junto con el HTML en 1991","Lo creó Guido van Rossum en un año","Lo creó Meta para construir React"],
+   e:"Aunque al inicio fue subestimado, hoy JavaScript está presente en más del 95 % de los sitios activos."},
+
+  // 2 · Backend y móviles
+  {t:2,q:"¿Cuál de estas tareas corresponde al backend?",
+   a:["Procesar peticiones, aplicar la lógica de negocio y acceder a la base de datos","Definir los colores y la tipografía de la interfaz","Dibujar los wireframes de las pantallas","Animar los botones con CSS"],
+   e:"El backend es el “lado oculto” de la aplicación: procesa, valida, consulta datos y responde, generalmente en JSON."},
+  {t:2,q:"¿Cuál grupo reúne lenguajes o frameworks de backend?",
+   a:["Node.js, Django, Laravel y Spring Boot","Figma, Marvel, Balsamiq y Adobe XD","HTML, CSS, SVG y Markdown","GitHub Pages, Netlify, Vercel y Hosting"],
+   e:"El backend se desarrolla con JavaScript (Node.js), Python (Django, Flask), PHP (Laravel), Java (Spring Boot) o Ruby (Ruby on Rails)."},
+  {t:2,q:"¿Qué retos específicos presenta el contenido dinámico en plataformas móviles?",
+   a:["Conectividad, rendimiento, compatibilidad de dispositivos y gestión de recursos","Que los móviles no pueden consumir APIs","Que las apps móviles no tienen usuarios","Que las pantallas táctiles no admiten texto"],
+   e:"Por eso el diseño móvil debe prever redes lentas, equipos variados y consumo de batería y datos."},
+  {t:2,q:"¿Cuál es una buena práctica para el contenido dinámico en móviles?",
+   a:["Usar carga diferida (lazy loading) y mostrar indicadores de carga y errores claros","Descargar todo el contenido apenas se abre la app","Ocultar los errores de red para no preocupar al usuario","Probar la app en un solo dispositivo"],
+   e:"También se recomienda usar caché y sincronización, y probar en varios dispositivos y condiciones de red. Cerca del 90 % del tiempo en móviles ocurre dentro de apps."},
+
+  // 3 · Node.js, Firebase y React
+  {t:3,q:"¿Qué es Node.js?",
+   a:["Un entorno de ejecución que permite usar JavaScript en el servidor","Una biblioteca de Meta para construir interfaces","Una herramienta de prototipado en la nube","Una base de datos en tiempo real de Google"],
+   e:"Node.js permite usar un solo lenguaje (JavaScript) en el frontend y el backend, y cuenta con miles de paquetes en NPM."},
+  {t:3,q:"¿Qué característica de Node.js lo hace eficiente con muchos usuarios simultáneos?",
+   a:["Su arquitectura asincrónica (no bloqueante) y orientada a eventos","Que solo puede ejecutarse dentro del navegador","Que no permite instalar módulos externos","Que atiende a un usuario a la vez"],
+   e:"Por eso es ideal para APIs RESTful, microservicios y aplicaciones en tiempo real como chats o sistemas de reservas."},
+  {t:3,q:"¿Qué tipo de servicio es Firebase?",
+   a:["Un backend como servicio (BaaS) de Google, con base de datos en tiempo real, autenticación y hosting","Un editor de código de escritorio","Un framework de estilos CSS","Un lenguaje de programación para servidores"],
+   e:"Firebase reduce el tiempo de desarrollo porque no hay que configurar servidores; ofrece Firestore, Authentication, Hosting y Cloud Functions."},
+  {t:3,q:"¿Por qué React actualiza la interfaz de forma eficiente?",
+   a:["Usa un DOM virtual y actualiza solo los elementos que cambiaron","Recarga la página completa en cada cambio","Convierte la interfaz en imágenes estáticas","Evita por completo el uso de JavaScript"],
+   e:"React, creado por Meta, se basa en componentes reutilizables y permite construir SPA (Single Page Applications)."},
+
+  // 4 · Prototipado y diseño
+  {t:4,q:"¿Qué es el prototipado?",
+   a:["Una representación visual e interactiva para probar y mejorar la interfaz antes del desarrollo final","La publicación definitiva del sitio en un servidor","La programación de la base de datos","Una copia de seguridad del código fuente"],
+   e:"Permite anticipar errores, validar ideas y tomar decisiones antes de invertir en programación."},
+  {t:4,q:"¿Cuáles son los niveles de fidelidad de un prototipo?",
+   a:["Baja, media y alta","Mínima, máxima y total","Estática, dinámica e híbrida","Frontend, backend y base de datos"],
+   e:"Las fases van desde definir objetivos hasta iterar con base en las pruebas con usuarios."},
+  {t:4,q:"¿Qué herramienta en la nube permite que varios diseñadores trabajen a la vez en el mismo prototipo desde el navegador?",
+   a:["Figma","Balsamiq","Adobe XD","Marvel"],
+   e:"La colaboración en tiempo real de Figma revolucionó el trabajo en equipo a distancia; además es gratuita en su versión básica."},
+  {t:4,q:"¿Qué aporta simular un prototipo con contenido dinámico?",
+   a:["Probar flujos, interacciones y datos simulados antes de programar el backend","Reemplazar definitivamente el desarrollo de la aplicación","Cambiar solo los colores de la interfaz","Publicar la aplicación de forma automática"],
+   e:"Detecta errores funcionales y problemas de navegación temprano, y permite recibir retroalimentación sin infraestructura de backend."},
+
+  // 5 · Publicación e integración
+  {t:5,q:"¿Cuál es una limitación de GitHub Pages?",
+   a:["No soporta backend ni bases de datos: solo sitios estáticos","Es un servicio de pago","No permite publicar archivos HTML","Solo funciona con proyectos en PHP"],
+   e:"Es gratuito e ideal para portafolios, documentación y proyectos educativos con HTML, CSS y JavaScript."},
+  {t:5,q:"¿Qué plataforma de publicación está especialmente optimizada para React y Next.js?",
+   a:["Vercel","GitHub Pages","Balsamiq","Firebase Emulator"],
+   e:"Según el resumen del capítulo, Vercel se optimiza para frameworks como React y Next.js; Netlify, para proyectos JAMstack con funciones serverless."},
+  {t:5,q:"¿Para qué tipo de proyectos se destaca Netlify?",
+   a:["Proyectos JAMstack con funciones serverless","Diseño de wireframes de baja fidelidad","Bases de datos relacionales de gran tamaño","Edición de imágenes y video"],
+   e:"En 2023, más del 65 % de los portafolios de desarrolladores junior se alojaron en Netlify o Vercel por su facilidad y velocidad de despliegue."},
+  {t:5,q:"¿Qué herramientas se mencionan para probar la conexión entre frontend, backend y base de datos en entornos de prueba?",
+   a:["Postman, Docker y Firebase Emulator","Figma, Marvel y Adobe XD","Word, Excel y PowerPoint","Photoshop, Illustrator e InDesign"],
+   e:"Ensayar la integración en entornos de prueba previene errores, protege los datos y garantiza una experiencia fluida en el lanzamiento."}
+];
+
+
+/* ---------- Estado ---------- */
+let pendientes, correctas, respondidas, racha, porTema, girando=false, rotacion=0, respondida=true;
+const canvas=document.getElementById('canvas'), ctx=canvas.getContext('2d');
+const panel=document.getElementById('panel'), btnGirar=document.getElementById('btnGirar');
+const N=TEMAS.length, SEG=2*Math.PI/N;
+
+function reiniciar(){
+  pendientes=PREGUNTAS.map((_,i)=>i);
+  correctas=0;respondidas=0;racha=0;respondida=true;
+  porTema=TEMAS.map(()=>({ok:0,total:0}));
+  actualizarStats();dibujar();mostrarBienvenida();btnGirar.disabled=false;
+}
+
+/* ---------- Ruleta ---------- */
+function partirTexto(txt,max){
+  const pal=txt.split(' '),lineas=[];let l='';
+  pal.forEach(p=>{if((l+' '+p).trim().length>max){lineas.push(l.trim());l=p}else l+=' '+p});
+  lineas.push(l.trim());return lineas;
+}
+function restantesTema(i){return pendientes.filter(p=>PREGUNTAS[p].t===i).length}
+function dibujar(){
+  const W=canvas.width,c=W/2,r=c-4;
+  ctx.clearRect(0,0,W,W);
+  ctx.save();ctx.translate(c,c);ctx.rotate(rotacion);
+  for(let i=0;i<N;i++){
+    const ini=-Math.PI/2+i*SEG-SEG/2, agotado=restantesTema(i)===0;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,ini,ini+SEG);ctx.closePath();
+    ctx.fillStyle=TEMAS[i].color;ctx.globalAlpha=agotado?.35:1;ctx.fill();ctx.globalAlpha=1;
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.stroke();
+    ctx.save();ctx.rotate(ini+SEG/2);
+    ctx.fillStyle=TEMAS[i].texto;ctx.textAlign='right';ctx.textBaseline='middle';
+    ctx.font='700 30px Poppins, sans-serif';
+    const lineas=partirTexto(TEMAS[i].nombre,14);
+    lineas.forEach((ln,k)=>ctx.fillText(ln,r-34,(k-(lineas.length-1)/2)*34));
+    ctx.font='600 22px Poppins, sans-serif';ctx.globalAlpha=.85;
+    ctx.fillText(restantesTema(i)+' preg.',r-34,(lineas.length/2)*34+14);
+    ctx.globalAlpha=1;ctx.restore();
+  }
+  ctx.restore();
+}
+function girar(){
+  if(girando||!respondida||pendientes.length===0)return;
+  const disponibles=TEMAS.map((_,i)=>i).filter(i=>restantesTema(i)>0);
+  const objetivo=disponibles[Math.floor(Math.random()*disponibles.length)];
+  // ángulo final para que el centro del segmento objetivo quede bajo el puntero (arriba)
+  const jitter=(Math.random()-.5)*SEG*0.7;
+  const actual=((rotacion%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  let destino=(-objetivo*SEG+jitter);destino=((destino%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  let delta=destino-actual;if(delta<0)delta+=2*Math.PI;
+  delta+=2*Math.PI*(5+Math.floor(Math.random()*3));
+  const inicio=rotacion,dur=4200,t0=performance.now();
+  girando=true;btnGirar.disabled=true;
+  panel.innerHTML='<div class="bienvenida"><h2>Girando…</h2><p>¿Qué tema te tocará? 🎯</p></div>';
+  function paso(t){
+    const p=Math.min((t-t0)/dur,1),ease=1-Math.pow(1-p,4);
+    rotacion=inicio+delta*ease;dibujar();
+    if(p<1)requestAnimationFrame(paso);
+    else{girando=false;mostrarPregunta(objetivo)}
+  }
+  requestAnimationFrame(paso);
+}
+
+/* ---------- Preguntas ---------- */
+function barajar(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+
+function mostrarPregunta(tema){
+  const delTema=pendientes.filter(p=>PREGUNTAS[p].t===tema);
+  const idx=delTema[Math.floor(Math.random()*delTema.length)];
+  pendientes=pendientes.filter(p=>p!==idx);
+  const P=PREGUNTAS[idx],opts=barajar(P.a.map((txt,i)=>({txt,ok:i===0})));
+  respondida=false;
+  panel.innerHTML=`
+    <span class="tema-tag"><i style="background:${TEMAS[tema].color}"></i>${esc(TEMAS[tema].nombre)}</span>
+    <p class="pregunta">${esc(P.q)}</p>
+    <div class="opciones">${opts.map((o,i)=>`
+      <button class="opcion" data-ok="${o.ok}"><span class="letra">${'ABCD'[i]}</span><span>${esc(o.txt)}</span></button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+    <div class="acciones" id="acc"></div>`;
+  panel.querySelectorAll('.opcion').forEach(b=>b.addEventListener('click',()=>responder(b,tema,P)));
+}
+
+function responder(btn,tema,P){
+  if(respondida)return;respondida=true;
+  const ok=btn.dataset.ok==='true';
+  panel.querySelectorAll('.opcion').forEach(b=>{
+    b.disabled=true;if(b.dataset.ok==='true')b.classList.add('correcta');
+  });
+  if(!ok)btn.classList.add('incorrecta');
+  respondidas++;porTema[tema].total++;
+  if(ok){correctas++;racha++;porTema[tema].ok++;if(racha>0&&racha%3===0)confeti(40)}else racha=0;
+  const fb=document.getElementById('fb');
+  fb.className='feedback '+(ok?'ok':'mal');
+  fb.innerHTML=`<b>${ok?'¡Correcto! ✅':'Respuesta incorrecta ❌'}</b>${ok?'':'La respuesta correcta es: <em>'+esc(P.a[0])+'</em>.<br>'}${esc(P.e)}`;
+  const acc=document.getElementById('acc');
+  if(pendientes.length===0){
+    acc.innerHTML='<button class="btn btn-sec" id="verRes">Ver resultados</button>';
+    document.getElementById('verRes').onclick=mostrarFinal;btnGirar.disabled=true;
+  }else{
+    acc.innerHTML='<button class="btn btn-sec" id="otra">Girar de nuevo</button>';
+    document.getElementById('otra').onclick=girar;btnGirar.disabled=false;
+  }
+  actualizarStats();dibujar();
+}
+
+function actualizarStats(){
+  document.getElementById('sCorrectas').textContent=correctas;
+  document.getElementById('sRespondidas').textContent=respondidas;
+  document.getElementById('sRacha').textContent=racha;
+  const total=PREGUNTAS.length;
+  document.getElementById('barra').style.width=(respondidas/total*100)+'%';
+  document.getElementById('txtProgreso').textContent=`${respondidas} de ${total} preguntas`;
+}
+
+function mostrarBienvenida(){
+  panel.innerHTML=`
+    <div class="bienvenida">
+      <h2>¿Listo para repasar la Unidad 3?</h2>
+      <p>Gira la ruleta: te tocará uno de los <b>6 temas</b> de la unidad y aparecerá una pregunta al azar de selección múltiple sobre ese tema.</p>
+      <p>Son <b>${PREGUNTAS.length} preguntas</b> en total y ninguna se repite. Cada 3 aciertos seguidos hay sorpresa 🎉</p>
+      <div class="leyenda">${TEMAS.map((t,i)=>`<div><i style="background:${t.color}"></i>${esc(t.nombre)}<small>${restantesTema(i)}</small></div>`).join('')}</div>
+    </div>`;
+}
+
+function mostrarFinal(){
+  const pct=Math.round(correctas/PREGUNTAS.length*100);
+  const msj=pct>=90?'¡Excelente! Dominas la unidad 🏆':pct>=70?'¡Muy bien! Repasa los temas con menos aciertos 💪':pct>=50?'Vas por buen camino, vuelve a leer el e-book 📘':'Toca repasar con calma la unidad y volver a intentarlo 🔁';
+  panel.innerHTML=`
+    <div class="final">
+      <div class="nota">${correctas}<span>/</span>${PREGUNTAS.length}</div>
+      <p><b>${pct}%</b> de aciertos · ${msj}</p>
+      <div class="resumen-temas">${TEMAS.map((t,i)=>`<div><span>${esc(t.nombre)}</span><b>${porTema[i].ok}/${porTema[i].total}</b></div>`).join('')}</div>
+      <button class="btn btn-girar" id="reiniciar">Jugar otra vez</button>
+    </div>`;
+  document.getElementById('reiniciar').onclick=reiniciar;
+  if(pct>=70)confeti(120);
+}
+
+function confeti(n){
+  const colores=['#FFC72C','#FFFFFF','#1E5BB8','#FFDD7A'];
+  for(let i=0;i<n;i++){
+    const d=document.createElement('div');d.className='confeti';
+    d.style.left=Math.random()*100+'vw';d.style.background=colores[i%colores.length];
+    d.style.animationDuration=(1.8+Math.random()*1.8)+'s';d.style.animationDelay=(Math.random()*.4)+'s';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4200);
+  }
+}
+
+btnGirar.addEventListener('click',girar);
+document.addEventListener('keydown',e=>{
+  if(!respondida&&['1','2','3','4','a','b','c','d'].includes(e.key.toLowerCase())){
+    const k='1234'.includes(e.key)?+e.key-1:'abcd'.indexOf(e.key.toLowerCase());
+    const b=panel.querySelectorAll('.opcion')[k];if(b)b.click();
+  }
+});
+if(document.fonts)document.fonts.ready.then(dibujar);
+reiniciar();
+</script>
+</body>
+</html>
